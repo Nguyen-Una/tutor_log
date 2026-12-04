@@ -497,7 +497,7 @@ async function dlImg(){
       comment.textContent=String(rep(U.sid,U.month).comment||'').trimEnd()||'Chưa có nhận xét.';
       commentHeading.parentNode.insertBefore(comment,commentHeading.nextSibling);
     }
-    clone.style.margin='0';clone.style.paddingBottom='8px';clone.style.width=W+'px';
+    clone.style.margin='0';clone.style.paddingBottom='3.1em';clone.style.width=W+'px';
     const wrap=document.createElement('div');
     wrap.style.cssText='padding:'+PAD+'px;background:'+bg+';width:'+(W+PAD*2)+'px;box-sizing:border-box';
     wrap.appendChild(clone);
