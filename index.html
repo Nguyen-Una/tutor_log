@@ -419,8 +419,7 @@ function billCal(L){
   return cal+(nt.length?`<div class="mu" style="margin-top:10px">${nt.map(x=>`<div>${fd(x.date)}: ${esc(x.topic||'')}${x.topic&&x.note?' · ':''}${esc(x.note||'')}</div>`).join('')}</div>`:'')}
 const repTbl=(n,hrs,sub,R)=>`<table style="margin-top:12px"><tr><td><b>Tổng ${n} buổi · ${hrs} giờ</b></td><td class="r"><b>${vnd(sub)}</b></td></tr></table>`;
 const repTot=(total,R)=>`Tổng cần thanh toán: <span class="tot">${vnd(total)}</span> <span class="${R.paid?'paid':'unp'}">${R.paid?IC.check+'Đã thanh toán':'Chưa thanh toán'}</span>`;
-const cmHTML=R=>esc(R.comment)||'<span class="mu">Chưa có nhận xét.</span>';
-function refreshRep(){const{R,sub,total,hrs,n}=calc(U.sid,U.month),a=$('rpTbl'),b=$('rpTot'),c=$('cmView');if(a)a.innerHTML=repTbl(n,hrs,sub,R);if(b)b.innerHTML=repTot(total,R);if(c)c.innerHTML=cmHTML(R)}
+function refreshRep(){const{R,sub,total,hrs,n}=calc(U.sid,U.month),a=$('rpTbl'),b=$('rpTot');if(a)a.innerHTML=repTbl(n,hrs,sub,R);if(b)b.innerHTML=repTot(total,R)}
 function vRep(){
   if(!S.students.length)return `<div class="card">Hãy thêm học sinh trước.</div>`;
   const s=stu(U.sid),{L,R,sub,total,hrs,n}=calc(U.sid,U.month);
@@ -429,9 +428,9 @@ function vRep(){
   ${billCal(L)}<div class="sc" id="rpTbl">${repTbl(n,hrs,sub,R)}</div>
   <p style="margin:10px 0 0" id="rpTot">${repTot(total,R)}</p>
   ${payView()}<div class="np" style="margin-top:12px">${payEdit()}<label style="margin-top:8px;display:flex;gap:6px;align-items:center;font-size:14px;color:var(--tx)"><input type="checkbox" style="width:auto" ${R.paid?'checked':''} onchange="setR('paid',this.checked)"> Phụ huynh đã thanh toán</label></div>
-  <h2 style="margin-top:18px">Nhận xét cuối tháng</h2>
+  <h2 class="report-comment-heading" style="margin-top:18px">Nhận xét cuối tháng</h2>
   <textarea class="np" oninput="setR('comment',this.value)" placeholder="Điểm mạnh, điểm cần cải thiện, kế hoạch tháng tới...">${esc(R.comment)}</textarea>
-  <div style="white-space:pre-wrap" id="cmView">${cmHTML(R)}</div></div>
+  </div>
   <div class="np row"><button class="btn" id="dlb" onclick="dlImg()">${IC.dl}Tải ảnh bảng kê</button></div>
   <div id="msg" class="mu np"></div>`;
 }
@@ -491,6 +490,13 @@ async function dlImg(){
       c[i].setAttribute('style',t);c[i].removeAttribute('id');c[i].removeAttribute('onclick');c[i].removeAttribute('oninput');c[i].removeAttribute('onchange');
     });
     clone.querySelectorAll('.np').forEach(e=>e.remove());
+    const commentHeading=clone.querySelector('.report-comment-heading');
+    if(commentHeading){
+      const comment=document.createElement('div');
+      comment.style.whiteSpace='pre-wrap';
+      comment.textContent=rep(U.sid,U.month).comment||'Chưa có nhận xét.';
+      commentHeading.parentNode.insertBefore(comment,commentHeading.nextSibling);
+    }
     clone.style.margin='0';clone.style.width=W+'px';
     const wrap=document.createElement('div');
     wrap.style.cssText='padding:'+PAD+'px;background:'+bg+';width:'+(W+PAD*2)+'px;box-sizing:border-box';
